@@ -1,3 +1,20 @@
+/**
+ * Seed script for OctoFit Tracker
+ *
+ * This module exports `seedDatabase()` which connects to the MongoDB instance
+ * (env: `MONGODB_URI` or default `mongodb://localhost:27017/octofit_db`),
+ * drops the database, and inserts representative test documents into the
+ * collections used by the backend routes: `users`, `teams`, `workouts`,
+ * `activities`, and `leaderboard`.
+ *
+ * Usage:
+ *  - Run once from the project root: `npm --prefix octofit-tracker/backend run seed`
+ *  - Or call the POST `/init-populate-octofit_db` endpoint when the server
+ *    is running to trigger the same seeding logic.
+ *
+ * The seeded documents are intentionally small and illustrative; expand them
+ * as needed for more realistic testing.
+ */
 import mongoose from 'mongoose';
 
 const connectionString = process.env.MONGODB_URI || 'mongodb://localhost:27017/octofit_db';

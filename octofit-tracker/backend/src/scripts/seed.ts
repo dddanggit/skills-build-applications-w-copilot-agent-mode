@@ -8,7 +8,8 @@
  * `activities`, and `leaderboard`.
  *
  * Usage:
- *  - Run once from the project root: `npm --prefix octofit-tracker/backend run seed`
+ *  - Run from the repository root: `npm --prefix octofit-tracker/backend run seed`
+ *  - Or run from the backend folder: `cd octofit-tracker/backend && npm run seed`
  *  - Or call the POST `/init-populate-octofit_db` endpoint when the server
  *    is running to trigger the same seeding logic.
  *

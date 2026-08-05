@@ -1,6 +1,8 @@
 /**
  * Seed script for OctoFit Tracker
  *
+ * Seed the octofit_db database with test data.
+ *
  * This module exports `seedDatabase()` which connects to the MongoDB instance
  * (env: `MONGODB_URI` or default `mongodb://localhost:27017/octofit_db`),
  * drops the database, and inserts representative test documents into the
@@ -28,6 +30,7 @@ export async function seedDatabase() {
       console.log('Connected to octofit_db (seed)');
     }
 
+    console.log('Seed the octofit_db database with test data.');
     const db = mongoose.connection.db;
 
     // Reset database for a clean seed

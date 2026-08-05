@@ -2,23 +2,76 @@ import mongoose from 'mongoose';
 
 const connectionString = process.env.MONGODB_URI || 'mongodb://localhost:27017/octofit_db';
 
-/**
- * Seed the octofit_db database with test data
- */
-async function seedDatabase() {
+export async function seedDatabase() {
   try {
-    await mongoose.connect(connectionString);
+    const alreadyConnected = mongoose.connection.readyState === 1;
+    if (!alreadyConnected) {
+      await mongoose.connect(connectionString);
+      console.log('Connected to octofit_db (seed)');
+    }
 
-    console.log('Connected to octofit_db');
+    const db = mongoose.connection.db;
 
-    // TODO: Add seed data for users, teams, activities, leaderboard, and workouts
+    // Reset database for a clean seed
+    await db.dropDatabase();
+
+    // Seed users
+    const users = [
+      { name: 'Alice', email: 'alice@example.com', createdAt: new Date() },
+      { name: 'Bob', email: 'bob@example.com', createdAt: new Date() },
+      { name: 'Carlos', email: 'carlos@example.com', createdAt: new Date() },
+    ];
+    const usersResult = await db.collection('users').insertMany(users);
+
+    // Seed teams (reference user ids)
+    const teams = [
+      { name: 'Team Alpha', members: [usersResult.insertedIds[0], usersResult.insertedIds[1]] },
+      { name: 'Team Beta', members: [usersResult.insertedIds[2]] },
+    ];
+    await db.collection('teams').insertMany(teams);
+
+    // Seed workouts
+    const workouts = [
+      { title: 'Morning Run', durationMin: 30, calories: 300, user: usersResult.insertedIds[0], date: new Date() },
+      { title: 'Evening Yoga', durationMin: 45, calories: 200, user: usersResult.insertedIds[1], date: new Date() },
+    ];
+    await db.collection('workouts').insertMany(workouts);
+
+    // Seed activities
+    const activities = [
+      { user: usersResult.insertedIds[0], type: 'run', distanceKm: 5, date: new Date() },
+      { user: usersResult.insertedIds[1], type: 'yoga', durationMin: 45, date: new Date() },
+    ];
+    await db.collection('activities').insertMany(activities);
+
+    // Seed leaderboard
+    const leaderboard = [
+      { user: usersResult.insertedIds[0], score: 1500 },
+      { user: usersResult.insertedIds[1], score: 1200 },
+      { user: usersResult.insertedIds[2], score: 900 },
+    ];
+    await db.collection('leaderboard').insertMany(leaderboard);
 
     console.log('Database seeding complete');
-    await mongoose.disconnect();
+
+    // Only disconnect if this function opened the connection
+    if (!alreadyConnected) {
+      await mongoose.disconnect();
+    }
   } catch (error) {
     console.error('Error seeding database:', error);
-    process.exit(1);
+    throw error;
   }
 }
 
-seedDatabase();
+export default seedDatabase;
+
+// If executed directly (e.g. `npm run seed`), run the seeder
+if (require.main === module) {
+  seedDatabase()
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
